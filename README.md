@@ -30,3 +30,7 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 ```
 
 Настройки и журнал ошибок — в `%APPDATA%\CatNook`.
+
+## Лицензия
+
+[MIT](LICENSE)
