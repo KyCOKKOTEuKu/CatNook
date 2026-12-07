@@ -1,0 +1,32 @@
+<Window x:Class="CatNook.Views.WelcomeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Добро пожаловать в CatNook" Width="540" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" Topmost="True">
+    <StackPanel Margin="28,22,28,22">
+        <StackPanel Orientation="Horizontal">
+            <Border Width="56" Height="56" CornerRadius="14" Background="#FFB86B">
+                <Path x:Name="Logo" Width="34" Height="34" Stretch="Uniform" Fill="#26221E"/>
+            </Border>
+            <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="Добро пожаловать в CatNook" FontSize="20" FontWeight="SemiBold"/>
+                <TextBlock Text="Уютные уголки для файлов на рабочем столе" Opacity="0.75" Margin="0,2,0,0"/>
+            </StackPanel>
+        </StackPanel>
+
+        <TextBlock Margin="0,22,0,6" FontWeight="SemiBold" Text="Где хранить файлы и ярлыки групп?"/>
+        <TextBlock TextWrapping="Wrap" Opacity="0.8" FontSize="12.5" Margin="0,0,0,10"
+                   Text="У каждой группы будет своя подпапка. Файлы, перетащенные с рабочего стола, переедут туда, а для файлов из других мест будут созданы ярлыки. Папку можно сменить позже в настройках."/>
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Обзор…" Click="Browse_Click" Margin="8,0,0,0" MinWidth="90"/>
+            <TextBox x:Name="PathBox" VerticalContentAlignment="Center"/>
+        </DockPanel>
+        <TextBlock x:Name="ErrorText" Foreground="#E5534B" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+            <Button Content="Начать" IsDefault="True" MinWidth="110" Click="Ok_Click"
+                    Style="{DynamicResource AccentButtonStyle}"/>
+            <Button Content="Выход" IsCancel="True" MinWidth="96" Margin="8,0,0,0"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

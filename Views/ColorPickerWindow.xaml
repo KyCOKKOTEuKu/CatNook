@@ -1,0 +1,172 @@
+<Window x:Class="CatNook.Views.ColorPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Выбор цвета" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <StackPanel Orientation="Horizontal">
+    <StackPanel Margin="18">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="52"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Спектр: по горизонтали оттенок, сверху вниз — насыщенность (к белому) -->
+            <Grid x:Name="Spectrum" Width="320" Height="320" Cursor="Cross" ClipToBounds="True"
+                  MouseLeftButtonDown="Spectrum_Down" MouseMove="Spectrum_Move" MouseLeftButtonUp="Spectrum_Up">
+                <Rectangle>
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#FF0000" Offset="0"/>
+                            <GradientStop Color="#FFFF00" Offset="0.1667"/>
+                            <GradientStop Color="#00FF00" Offset="0.3333"/>
+                            <GradientStop Color="#00FFFF" Offset="0.5"/>
+                            <GradientStop Color="#0000FF" Offset="0.6667"/>
+                            <GradientStop Color="#FF00FF" Offset="0.8333"/>
+                            <GradientStop Color="#FF0000" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Rectangle>
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#00FFFFFF" Offset="0"/>
+                            <GradientStop Color="#FFFFFFFF" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Rectangle Stroke="#33000000" StrokeThickness="1"/>
+                <Canvas IsHitTestVisible="False">
+                    <Ellipse x:Name="Marker" Width="16" Height="16" Stroke="White" StrokeThickness="2">
+                        <Ellipse.Effect>
+                            <DropShadowEffect BlurRadius="3" ShadowDepth="0" Opacity="0.8"/>
+                        </Ellipse.Effect>
+                    </Ellipse>
+                    <Border x:Name="NameTip" Background="#F2FFFFFF" BorderBrush="#33000000" BorderThickness="1"
+                            CornerRadius="4" Padding="7,3">
+                        <TextBlock x:Name="NameText" Foreground="#1B1B1B" FontSize="12"/>
+                    </Border>
+                </Canvas>
+            </Grid>
+
+            <!-- Итоговый цвет -->
+            <Border x:Name="Preview" Grid.Column="2" CornerRadius="4" BorderBrush="#33000000" BorderThickness="1"/>
+        </Grid>
+
+        <!-- Яркость: от чёрного до чистого цвета -->
+        <Grid x:Name="ValueBar" Height="22" Margin="0,14,0,0" Cursor="Hand" Background="Transparent"
+              MouseLeftButtonDown="Value_Down" MouseMove="Value_Move" MouseLeftButtonUp="Value_Up">
+            <Border Height="12" CornerRadius="6" VerticalAlignment="Center" BorderBrush="#33000000" BorderThickness="1">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="Black" Offset="0"/>
+                        <GradientStop x:Name="ValueEnd" Color="Red" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            <Canvas IsHitTestVisible="False">
+                <Border x:Name="ValueThumb" Width="10" Height="22" CornerRadius="5"
+                        Background="#1B1B1B" BorderBrush="White" BorderThickness="2"/>
+            </Canvas>
+        </Grid>
+
+        <DockPanel Margin="0,14,0,0">
+            <TextBlock Text="HEX" VerticalAlignment="Center" Margin="0,0,8,0" Opacity="0.8"/>
+            <TextBox x:Name="HexBox" Width="96" VerticalContentAlignment="Center" TextChanged="Hex_TextChanged"/>
+            <WrapPanel x:Name="Presets" Margin="14,0,0,0" VerticalAlignment="Center"/>
+        </DockPanel>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="OK" IsDefault="True" MinWidth="96" Click="Ok_Click"
+                    Style="{DynamicResource AccentButtonStyle}"/>
+            <Button Content="Отмена" IsCancel="True" MinWidth="96" Margin="8,0,0,0"/>
+        </StackPanel>
+    </StackPanel>
+
+    <!-- Предпросмотр: те же ресурсы темы, что и у настоящих групп, поэтому меняется вживую -->
+    <StackPanel Margin="0,18,18,18">
+        <TextBlock Text="Предпросмотр" FontWeight="SemiBold" Margin="0,0,0,8"/>
+        <Border CornerRadius="8" Padding="14">
+            <Border.Background>
+                <!-- имитация обоев рабочего стола -->
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#2E4A7A" Offset="0"/>
+                    <GradientStop Color="#5B4B8A" Offset="0.55"/>
+                    <GradientStop Color="#C0727A" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.Resources>
+                <Style x:Key="PvCell" TargetType="Border">
+                    <Setter Property="Width" Value="72"/>
+                    <Setter Property="Height" Value="78"/>
+                    <Setter Property="CornerRadius" Value="6"/>
+                    <Setter Property="BorderThickness" Value="1"/>
+                    <Setter Property="BorderBrush" Value="Transparent"/>
+                    <Setter Property="Background" Value="Transparent"/>
+                </Style>
+                <Style x:Key="PvSel" TargetType="Border" BasedOn="{StaticResource PvCell}">
+                    <Setter Property="Background" Value="{DynamicResource Selected}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource SelectedBorder}"/>
+                </Style>
+                <Style TargetType="Path">
+                    <Setter Property="Width" Value="30"/>
+                    <Setter Property="Height" Value="30"/>
+                    <Setter Property="Stretch" Value="Uniform"/>
+                    <Setter Property="Margin" Value="0,10,0,0"/>
+                    <Setter Property="Fill" Value="{DynamicResource IconFg}"/>
+                </Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="FontSize" Value="11"/>
+                    <Setter Property="TextAlignment" Value="Center"/>
+                    <Setter Property="Margin" Value="0,6,0,0"/>
+                    <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
+                </Style>
+            </Border.Resources>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
+                <!-- значок группы -->
+                <StackPanel VerticalAlignment="Top">
+                    <Border Width="52" Height="52" CornerRadius="14" BorderThickness="1"
+                            Background="{DynamicResource TileBg}" BorderBrush="{DynamicResource TileOpenBorder}">
+                        <Path x:Name="PvTileIcon" Margin="0" Width="28" Height="28"/>
+                    </Border>
+                    <Border Margin="0,4,0,0" Padding="6,1,6,2" CornerRadius="6" HorizontalAlignment="Center"
+                            Background="{DynamicResource LabelBg}">
+                        <TextBlock Text="Игры" Margin="0" FontSize="11.5"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- раскрытая группа -->
+                <Border Margin="6,0,0,0" Width="240" CornerRadius="10" BorderThickness="1"
+                        Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource PanelBorder}">
+                    <Grid>
+                        <StackPanel>
+                            <DockPanel Height="30" Margin="12,0,12,0">
+                                <TextBlock DockPanel.Dock="Right" Text="6" Margin="0" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource SubFg}"/>
+                                <TextBlock Text="Игры" Margin="0" FontSize="13" FontWeight="SemiBold"
+                                           TextAlignment="Left" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <WrapPanel Margin="8,0,8,8">
+                                <Border Style="{StaticResource PvCell}"><StackPanel><Path x:Name="PvI1"/><TextBlock Text="Steam"/></StackPanel></Border>
+                                <Border Style="{StaticResource PvSel}"><StackPanel><Path x:Name="PvI2"/><TextBlock Text="Музыка"/></StackPanel></Border>
+                                <Border Style="{StaticResource PvSel}"><StackPanel><Path x:Name="PvI3"/><TextBlock Text="Фото"/></StackPanel></Border>
+                                <Border Style="{StaticResource PvCell}"><StackPanel><Path x:Name="PvI4"/><TextBlock Text="Видео"/></StackPanel></Border>
+                                <Border Style="{StaticResource PvCell}"><StackPanel><Path x:Name="PvI5"/><TextBlock Text="Код"/></StackPanel></Border>
+                                <Border Style="{StaticResource PvCell}"><StackPanel><Path x:Name="PvI6"/><TextBlock Text="Архив"/></StackPanel></Border>
+                            </WrapPanel>
+                        </StackPanel>
+                        <!-- рамка выделения поверх -->
+                        <Canvas IsHitTestVisible="False">
+                            <Rectangle Canvas.Left="118" Canvas.Top="70" Width="108" Height="104" RadiusX="3" RadiusY="3"
+                                       StrokeThickness="1" Fill="{DynamicResource BandFill}" Stroke="{DynamicResource BandStroke}"/>
+                        </Canvas>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Border>
+        <TextBlock x:Name="PvHint" Margin="0,10,0,0" TextWrapping="Wrap" MaxWidth="360" Opacity="0.75" FontSize="12"
+                   HorizontalAlignment="Left"/>
+    </StackPanel>
+    </StackPanel>
+</Window>

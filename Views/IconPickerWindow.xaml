@@ -1,0 +1,26 @@
+<Window x:Class="CatNook.Views.IconPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Значок группы" Width="560" Height="520" MinWidth="420" MinHeight="360"
+        WindowStartupLocation="CenterScreen" ShowInTaskbar="False" Topmost="True">
+    <DockPanel Margin="16">
+        <TextBlock DockPanel.Dock="Top" Margin="0,0,0,10" TextWrapping="Wrap" Opacity="0.8"
+                   Text="Встроенные значки сами становятся белыми в тёмной теме и чёрными в светлой. Свои картинки (PNG, ICO, JPG…) можно перекрашивать так же."/>
+
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0" LastChildFill="False">
+            <CheckBox x:Name="RecolorBox" DockPanel.Dock="Left" VerticalAlignment="Center"
+                      Content="Перекрашивать свои значки под тему"/>
+            <Button DockPanel.Dock="Right" Content="Отмена" IsCancel="True" MinWidth="96" Margin="8,0,0,0"/>
+            <Button DockPanel.Dock="Right" Content="Свой файл…" MinWidth="110" Click="Browse_Click"/>
+        </DockPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="Встроенные" FontWeight="SemiBold" Margin="2,0,0,6"/>
+                <WrapPanel x:Name="BuiltinPanel"/>
+                <TextBlock x:Name="CustomHeader" Text="Мои значки" FontWeight="SemiBold" Margin="2,14,0,6"/>
+                <WrapPanel x:Name="CustomPanel"/>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

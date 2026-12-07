@@ -1,0 +1,232 @@
+<Window x:Class="CatNook.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CatNook — настройки" Width="580" Height="560" MinWidth="460" MinHeight="380"
+        ResizeMode="CanResize" WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <Style x:Key="H" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,14,0,6"/>
+        </Style>
+        <Style x:Key="L" TargetType="TextBlock">
+            <Setter Property="Width" Value="210"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="V" TargetType="TextBlock">
+            <Setter Property="Width" Value="48"/>
+            <Setter Property="TextAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Opacity" Value="0.72"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,6,0,0"/>
+        </Style>
+        <Style TargetType="DockPanel">
+            <Setter Property="Margin" Value="0,4"/>
+        </Style>
+        <Style x:Key="Page" TargetType="ScrollViewer">
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="Padding" Value="8,0,12,12"/>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel Margin="16,10,16,16">
+        <!-- Кнопки снизу -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0" LastChildFill="False">
+            <Button DockPanel.Dock="Left" Content="Папка групп" Click="OpenNooks_Click" Margin="0,0,8,0"/>
+            <Button DockPanel.Dock="Left" Content="Папка своих значков" Click="OpenIcons_Click"/>
+            <Button DockPanel.Dock="Right" Content="Готово" IsDefault="True" IsCancel="True" MinWidth="96" Click="Close_Click"
+                    Style="{DynamicResource AccentButtonStyle}"/>
+        </DockPanel>
+
+        <TabControl>
+            <!-- ===================== Вид ===================== -->
+            <TabItem Header="Вид">
+                <ScrollViewer Style="{StaticResource Page}">
+                    <StackPanel>
+                        <TextBlock Text="Оформление" Style="{StaticResource H}"/>
+                        <DockPanel>
+                            <TextBlock Text="Тема" Style="{StaticResource L}"/>
+                            <ComboBox x:Name="ThemeBox" SelectionChanged="Changed">
+                                <ComboBoxItem Content="Как в системе"/>
+                                <ComboBoxItem Content="Тёмная (белые значки)"/>
+                                <ComboBoxItem Content="Светлая (чёрные значки)"/>
+                            </ComboBox>
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="Анимация раскрытия" Style="{StaticResource L}"/>
+                            <ComboBox x:Name="AnimBox" SelectionChanged="Changed">
+                                <ComboBoxItem Content="Полоса вбок → вниз"/>
+                                <ComboBoxItem Content="Вниз → вбок"/>
+                                <ComboBoxItem Content="Рост из значка"/>
+                                <ComboBoxItem Content="Проявление"/>
+                                <ComboBoxItem Content="Пружина"/>
+                            </ComboBox>
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="Первый этап" Style="{StaticResource L}"/>
+                            <ComboBox x:Name="StageBox" SelectionChanged="Changed">
+                                <ComboBoxItem Content="Только название"/>
+                                <ComboBoxItem Content="Название и первый ряд"/>
+                            </ComboBox>
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="Длительность анимации, мс" Style="{StaticResource L}"/>
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource V}" Text="{Binding Value, ElementName=SpeedSlider, StringFormat={}{0:0}}"/>
+                            <Slider x:Name="SpeedSlider" Minimum="0" Maximum="2000" TickFrequency="50" IsSnapToTickEnabled="True" ValueChanged="Changed"/>
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="Размер значков файлов" Style="{StaticResource L}"/>
+                            <ComboBox x:Name="SizeBox" SelectionChanged="Changed">
+                                <ComboBoxItem Content="Маленькие" Tag="32"/>
+                                <ComboBoxItem Content="Средние" Tag="40"/>
+                                <ComboBoxItem Content="Крупные" Tag="48"/>
+                                <ComboBoxItem Content="Огромные" Tag="64"/>
+                            </ComboBox>
+                        </DockPanel>
+
+                        <TextBlock Text="Прозрачность" Style="{StaticResource H}"/>
+                        <DockPanel>
+                            <TextBlock Text="Фон значка на рабочем столе" Style="{StaticResource L}"/>
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource V}" Text="{Binding Value, ElementName=TileAlphaSlider, StringFormat={}{0:0}%}"/>
+                            <Slider x:Name="TileAlphaSlider" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="Changed"/>
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="Фон раскрытой группы" Style="{StaticResource L}"/>
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource V}" Text="{Binding Value, ElementName=PanelAlphaSlider, StringFormat={}{0:0}%}"/>
+                            <Slider x:Name="PanelAlphaSlider" Minimum="0" Maximum="90" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="Changed"/>
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="Название без наведения мыши" Style="{StaticResource L}"/>
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource V}" Text="{Binding Value, ElementName=LabelAlphaSlider, StringFormat={}{0:0}%}"/>
+                            <Slider x:Name="LabelAlphaSlider" Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="Changed"/>
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Hint}"
+                                   Text="0% — непрозрачно, 100% — полностью прозрачно. При 100% название группы появляется только при наведении мыши."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ===================== Цвета ===================== -->
+            <TabItem Header="Цвета">
+                <ScrollViewer Style="{StaticResource Page}">
+                    <StackPanel>
+                        <TextBlock Text="Цвета" Style="{StaticResource H}"/>
+                        <DockPanel>
+                            <TextBlock Text="Рамка значка" Style="{StaticResource L}"/>
+                            <Button DockPanel.Dock="Right" Content="Сброс" Tag="TileFrame" Click="ResetColor_Click" Margin="8,0,0,0"/>
+                            <Button x:Name="TileFrameSwatch" Tag="TileFrame" Click="PickColor_Click" HorizontalAlignment="Left" Padding="4"/>
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="Рамка открытого значка" Style="{StaticResource L}"/>
+                            <Button DockPanel.Dock="Right" Content="Сброс" Tag="TileOpen" Click="ResetColor_Click" Margin="8,0,0,0"/>
+                            <Button x:Name="TileOpenSwatch" Tag="TileOpen" Click="PickColor_Click" HorizontalAlignment="Left" Padding="4"/>
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="Рамка открытого списка" Style="{StaticResource L}"/>
+                            <Button DockPanel.Dock="Right" Content="Сброс" Tag="Frame" Click="ResetColor_Click" Margin="8,0,0,0"/>
+                            <Button x:Name="FrameSwatch" Tag="Frame" Click="PickColor_Click" HorizontalAlignment="Left" Padding="4"/>
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="Рамка выделения" Style="{StaticResource L}"/>
+                            <Button DockPanel.Dock="Right" Content="Сброс" Tag="Band" Click="ResetColor_Click" Margin="8,0,0,0"/>
+                            <Button x:Name="BandSwatch" Tag="Band" Click="PickColor_Click" HorizontalAlignment="Left" Padding="4"/>
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="Выделенные файлы" Style="{StaticResource L}"/>
+                            <Button DockPanel.Dock="Right" Content="Сброс" Tag="Selected" Click="ResetColor_Click" Margin="8,0,0,0"/>
+                            <Button x:Name="SelectedSwatch" Tag="Selected" Click="PickColor_Click" HorizontalAlignment="Left" Padding="4"/>
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Hint}"
+                                   Text="Нажмите на образец цвета, чтобы выбрать свой. В окне выбора есть предпросмотр, а группы на рабочем столе перекрашиваются сразу."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ===================== Группы ===================== -->
+            <TabItem Header="Группы">
+                <ScrollViewer Style="{StaticResource Page}">
+                    <StackPanel>
+                        <TextBlock Text="Размер группы" Style="{StaticResource H}"/>
+                        <DockPanel>
+                            <TextBlock Text="Файлов в полосе (вбок)" Style="{StaticResource L}"/>
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource V}" Text="{Binding Value, ElementName=ColsSlider, StringFormat={}{0:0}}"/>
+                            <Slider x:Name="ColsSlider" Minimum="1" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Changed"/>
+                        </DockPanel>
+                        <DockPanel>
+                            <TextBlock Text="Рядов вниз (дальше — прокрутка)" Style="{StaticResource L}"/>
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource V}" Text="{Binding Value, ElementName=RowsSlider, StringFormat={}{0:0}}"/>
+                            <Slider x:Name="RowsSlider" Minimum="1" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Changed"/>
+                        </DockPanel>
+
+                        <TextBlock Text="Сетка на рабочем столе" Style="{StaticResource H}"/>
+                        <CheckBox x:Name="SnapBox" Content="Выравнивать значки групп по сетке" Margin="0,4" Click="Changed"/>
+                        <DockPanel IsEnabled="{Binding IsChecked, ElementName=SnapBox}">
+                            <TextBlock Text="Расстояние по горизонтали" Style="{StaticResource L}"/>
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource V}" Text="{Binding Value, ElementName=GapXSlider, StringFormat={}{0:0}}"/>
+                            <Slider x:Name="GapXSlider" Minimum="0" Maximum="200" TickFrequency="2" IsSnapToTickEnabled="True" ValueChanged="Changed"/>
+                        </DockPanel>
+                        <DockPanel IsEnabled="{Binding IsChecked, ElementName=SnapBox}">
+                            <TextBlock Text="Расстояние по вертикали" Style="{StaticResource L}"/>
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource V}" Text="{Binding Value, ElementName=GapYSlider, StringFormat={}{0:0}}"/>
+                            <Slider x:Name="GapYSlider" Minimum="0" Maximum="200" TickFrequency="2" IsSnapToTickEnabled="True" ValueChanged="Changed"/>
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Hint}"
+                                   Text="Расстояние между соседними значками групп. Перетащенный значок встаёт в ближайшую клетку; при включении все группы выравниваются сразу."/>
+
+                        <TextBlock Text="Поведение" Style="{StaticResource H}"/>
+                        <CheckBox x:Name="AutoCloseBox" Content="Закрывать группу, когда переключаюсь на другое окно" Margin="0,4" Click="Changed"/>
+                        <DockPanel IsEnabled="{Binding IsChecked, ElementName=AutoCloseBox}">
+                            <TextBlock Text="Через сколько секунд" Style="{StaticResource L}"/>
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource V}" Text="{Binding Value, ElementName=DelaySlider, StringFormat={}{0:0.#}}"/>
+                            <Slider x:Name="DelaySlider" Minimum="0.5" Maximum="30" TickFrequency="0.5" IsSnapToTickEnabled="True" ValueChanged="Changed"/>
+                        </DockPanel>
+                        <CheckBox x:Name="SingleClickBox" Content="Открывать файлы одним щелчком" Margin="0,4" Click="Changed"/>
+                        <CheckBox x:Name="AutostartBox" Content="Запускать вместе с Windows" Margin="0,4" Click="Changed"/>
+                        <CheckBox x:Name="ShellNewBox" Content="Пункт «Группа CatNook» в меню «Создать» на рабочем столе" Margin="0,4" Click="Changed"/>
+
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,14,0,0"
+                                   Text="Щелчок по значку — открыть, двойной щелчок по открытой группе — закрыть. Перетаскивайте значок мышью, чтобы переставить; Ctrl+щелчок по значкам выделяет несколько групп, и их можно двигать вместе (Esc — снять выделение). Файлы с рабочего стола перемещаются в группу, из других мест — добавляются ярлыком (Shift — переместить, Ctrl — копировать). Несколько файлов: Ctrl/Shift + щелчок или рамка мышью."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ===================== Хранение ===================== -->
+            <TabItem Header="Хранение">
+                <ScrollViewer Style="{StaticResource Page}">
+                    <StackPanel>
+                        <TextBlock Text="Папка хранения" Style="{StaticResource H}"/>
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,6"
+                                   Text="Здесь лежат файлы и ярлыки групп — у каждой группы своя подпапка."/>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Изменить…" Click="ChangeStorage_Click" Margin="8,0,0,0"/>
+                            <TextBox x:Name="StorageText" IsReadOnly="True" VerticalContentAlignment="Center"/>
+                        </DockPanel>
+                        <Button x:Name="ResetStorageButton" Content="Вернуть папку по умолчанию" HorizontalAlignment="Left"
+                                Margin="0,6,0,0" Click="ResetStorage_Click"/>
+
+                        <TextBlock Text="Восстановление групп" Style="{StaticResource H}"/>
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8"
+                                   Text="В папке каждой группы хранится скрытый файл .catnook.json с её названием, значком и положением. Поэтому при выборе папки хранения, после переустановки или на другом ПК группы находятся и восстанавливаются сами. Поиск идёт во всех папках, которые когда-либо выбирались:"/>
+                        <ItemsControl x:Name="KnownRootsList" Margin="8,0,0,8">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding StringFormat=• {0}}" TextTrimming="CharacterEllipsis" Margin="0,1"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <WrapPanel>
+                            <Button Content="Найти группы сейчас" Click="Rescan_Click" Margin="0,0,8,0"/>
+                            <Button Content="Искать в другой папке…" Click="ScanFolder_Click"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>

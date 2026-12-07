@@ -1,0 +1,108 @@
+<Window x:Class="CatNook.Views.NookWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CatNook"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ResizeMode="NoResize" ShowActivated="False"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        FontFamily="Segoe UI Variable Text, Segoe UI">
+
+    <Canvas x:Name="Root">
+
+        <!-- Раскрывающаяся панель с файлами -->
+        <Border x:Name="Sheet" Visibility="Hidden" CornerRadius="10" BorderThickness="1"
+                Background="{DynamicResource PanelBg}" BorderBrush="{DynamicResource PanelBorder}"
+                AllowDrop="True" DragOver="Sheet_DragOver" Drop="Sheet_Drop">
+            <Grid x:Name="SheetGrid">
+                <Grid.RowDefinitions>
+                    <RowDefinition x:Name="Row0" Height="30"/>
+                    <RowDefinition x:Name="Row1" Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Grid x:Name="HeaderBar" Background="Transparent" Margin="12,0,12,0"
+                      MouseRightButtonUp="Nook_RightClick">
+                    <TextBlock x:Name="HeaderText" VerticalAlignment="Center" Margin="0,0,40,0"
+                               FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource Fg}"/>
+                    <TextBlock x:Name="CountText" VerticalAlignment="Center" HorizontalAlignment="Right"
+                               FontSize="11" Foreground="{DynamicResource SubFg}"/>
+                </Grid>
+
+                <ScrollViewer x:Name="Scroller" Grid.Row="1" Margin="8,0,0,8" Focusable="False"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                              Background="Transparent" MouseRightButtonUp="Nook_RightClick">
+                    <ItemsControl x:Name="ItemsHost" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Width="{DynamicResource WrapW}" HorizontalAlignment="Left"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="Cell" CornerRadius="6" Background="Transparent"
+                                        BorderThickness="1" BorderBrush="Transparent"
+                                        Width="{DynamicResource CellW}" Height="{DynamicResource CellH}"
+                                        ToolTip="{Binding DisplayName}" ToolTipService.InitialShowDelay="900"
+                                        MouseLeftButtonDown="Item_MouseLeftButtonDown"
+                                        MouseLeftButtonUp="Item_MouseLeftButtonUp"
+                                        MouseMove="Item_MouseMove"
+                                        MouseRightButtonUp="Item_MouseRightButtonUp">
+                                    <StackPanel Margin="4,6,4,0">
+                                        <Image Source="{Binding Icon}"
+                                               Width="{DynamicResource ItemIconSize}" Height="{DynamicResource ItemIconSize}"
+                                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        <TextBlock Text="{Binding DisplayName}" Margin="0,4,0,0"
+                                                   FontSize="11.5" TextAlignment="Center" TextWrapping="Wrap"
+                                                   TextTrimming="CharacterEllipsis" MaxHeight="32"
+                                                   Foreground="{DynamicResource Fg}"/>
+                                    </StackPanel>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <Trigger SourceName="Cell" Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Cell" Property="Background" Value="{DynamicResource Hover}"/>
+                                    </Trigger>
+                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                        <Setter TargetName="Cell" Property="Background" Value="{DynamicResource Selected}"/>
+                                        <Setter TargetName="Cell" Property="BorderBrush" Value="{DynamicResource SelectedBorder}"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Рамка выделения -->
+                <Canvas x:Name="BandLayer" Grid.Row="1" IsHitTestVisible="False" ClipToBounds="True">
+                    <Rectangle x:Name="Band" Visibility="Collapsed" RadiusX="3" RadiusY="3" StrokeThickness="1"
+                               Fill="{DynamicResource BandFill}" Stroke="{DynamicResource BandStroke}"/>
+                </Canvas>
+
+                <TextBlock x:Name="EmptyText" Grid.Row="1" IsHitTestVisible="False"
+                           Text="Перетащите сюда файлы, папки или ярлыки"
+                           TextWrapping="Wrap" TextAlignment="Center"
+                           VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16,0,16,10"
+                           FontSize="12" Foreground="{DynamicResource SubFg}"/>
+            </Grid>
+        </Border>
+
+        <!-- Значок группы на рабочем столе -->
+        <Grid x:Name="Tile" Width="76" Height="86" Background="Transparent" AllowDrop="True"
+              MouseLeftButtonDown="Tile_MouseLeftButtonDown" MouseMove="Tile_MouseMove"
+              MouseLeftButtonUp="Tile_MouseLeftButtonUp" LostMouseCapture="Tile_LostMouseCapture" MouseRightButtonUp="Nook_RightClick"
+              MouseEnter="Tile_MouseEnter" MouseLeave="Tile_MouseLeave"
+              DragEnter="Tile_DragEnter" DragLeave="Tile_DragLeave"
+              DragOver="Sheet_DragOver" Drop="Sheet_Drop">
+            <StackPanel HorizontalAlignment="Center">
+                <Border x:Name="TileBox" Width="52" Height="52" CornerRadius="14" BorderThickness="1"
+                        Background="{DynamicResource TileBg}" BorderBrush="{DynamicResource TileBorder}">
+                    <ContentControl x:Name="TileIcon" Width="28" Height="28" Focusable="False" IsTabStop="False"/>
+                </Border>
+                <Border x:Name="TileLabelBox" Margin="0,4,0,0" Padding="6,1,6,2" CornerRadius="6" HorizontalAlignment="Center"
+                        MaxWidth="76" Background="{DynamicResource LabelBg}">
+                    <TextBlock x:Name="TileLabel" FontSize="11.5" TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource Fg}"/>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </Canvas>
+</Window>
