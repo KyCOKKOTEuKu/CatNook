@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -11,11 +11,11 @@
     <AssemblyName>CatNook</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\CatNook.ico</ApplicationIcon>
-    <!-- Fluent-тема WPF помечена как экспериментальная -->
+    <!-- Fluent-С‚РµРјР° WPF РїРѕРјРµС‡РµРЅР° РєР°Рє СЌРєСЃРїРµСЂРёРјРµРЅС‚Р°Р»СЊРЅР°СЏ -->
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <TieredPGO>true</TieredPGO>
     <SatelliteResourceLanguages>ru;en</SatelliteResourceLanguages>
-    <Version>0.1.0</Version>
+    <Version>0.3.0</Version>
     <Product>CatNook</Product>
   </PropertyGroup>
 
