@@ -175,7 +175,7 @@ public partial class NookWindow : Window
                 {
                     if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != r) continue; // только кольцо радиуса r
                     double x = Config.X + dx * stepX, y = Config.Y + dy * stepY;
-                    if (x < wa.Left - 0.5 || y < wa.Top - 0.5 || x + TileW > wa.Right || y + TileH > wa.Bottom) continue;
+                    if (x < wa.Left - 0.5 || y < wa.Top - 0.5 || x + TileW > wa.Right + 0.5 || y + TileH > wa.Bottom + 0.5) continue;
                     if (_app.IsCellTaken(this, x, y)) continue;
                     double d = dx * dx * stepX * stepX + dy * dy * stepY * stepY;
                     if (d < bestD) { bestD = d; bx = x; by = y; }
@@ -198,13 +198,20 @@ public partial class NookWindow : Window
 
         if (S.SnapToGrid)
         {
-            // Сетка начинается от левого верхнего угла рабочей области монитора.
+            // Сетка привязана к ближайшему краю экрана: в правой половине считается от правого края,
+            // в нижней — от нижнего. Так значок встаёт вплотную к любому краю.
             double stepX = TileW + S.GridGapX, stepY = TileH + S.GridGapY;
-            Config.X = wa.Left + Math.Round((Config.X - wa.Left) / stepX) * stepX;
-            Config.Y = wa.Top + Math.Round((Config.Y - wa.Top) / stepY) * stepY;
-            // Последняя клетка может не поместиться — отступаем на целый шаг, а не просто прижимаем.
-            while (Config.X + TileW > wa.Right && Config.X - stepX >= wa.Left) Config.X -= stepX;
-            while (Config.Y + TileH > wa.Bottom && Config.Y - stepY >= wa.Top) Config.Y -= stepY;
+            bool fromRight = Config.X + TileW / 2 > wa.Left + wa.Width / 2;
+            bool fromBottom = Config.Y + TileH / 2 > wa.Top + wa.Height / 2;
+            double ox = fromRight ? wa.Right - TileW : wa.Left;
+            double oy = fromBottom ? wa.Bottom - TileH : wa.Top;
+            Config.X = ox + Math.Round((Config.X - ox) / stepX) * stepX;
+            Config.Y = oy + Math.Round((Config.Y - oy) / stepY) * stepY;
+            // Клетка не должна вылезать за экран — отступаем внутрь на целый шаг.
+            while (Config.X + TileW > wa.Right + 0.5) Config.X -= stepX;
+            while (Config.X < wa.Left - 0.5) Config.X += stepX;
+            while (Config.Y + TileH > wa.Bottom + 0.5) Config.Y -= stepY;
+            while (Config.Y < wa.Top - 0.5) Config.Y += stepY;
             FindFreeCell(wa, stepX, stepY);
         }
 
